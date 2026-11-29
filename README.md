@@ -1,9 +1,5 @@
 # ComparaSalud – Frontend Angular
 
-Angular 22 + Angular Material (misma base que `appproveedores` y la estructura de `ComparaSalud`).
-Incluye solo: barra de navegación por rol, **login** y **registro** conectados al backend con seguridad
-(`comparasalud_backend_con_seguridad`). Las demás pantallas son componentes de relleno ("... works!").
-
 ## Ejecutar
 1. Levantar el backend (`http://localhost:8088`, ya permite CORS desde `http://localhost:4200`).
 2. En esta carpeta:

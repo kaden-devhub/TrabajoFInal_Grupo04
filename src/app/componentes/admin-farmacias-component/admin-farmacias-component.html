@@ -1,0 +1,130 @@
+<div class="pagina aparece">
+  <!-- Cabecera: buscador en vivo + cifras -->
+  <mat-card class="cs-card hero-pagina verde fondo-hero">
+    <div class="hero-grid">
+      <div>
+        <p class="kicker"><mat-icon>store</mat-icon> Farmacias</p>
+        <h1>Farmacias activas</h1>
+        <p class="subtitulo">Farmacias registradas que hoy aparecen en la plataforma. Busca por nombre, licencia o distrito.</p>
+
+        <mat-form-field appearance="outline" class="campo-hero" subscriptSizing="dynamic">
+          <mat-label>Nombre, licencia o distrito</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput autocomplete="off" [value]="texto()" (input)="texto.set($any($event.target).value)" />
+          @if (texto()) {
+            <button matSuffix mat-icon-button type="button" aria-label="Borrar búsqueda" (click)="texto.set('')">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="stats">
+        <div class="stat verde">
+          <mat-icon>store</mat-icon>
+          <b>{{ datos()?.total ?? '—' }}</b>
+          <span>farmacias activas</span>
+        </div>
+        <div class="stat">
+          <mat-icon>location_on</mat-icon>
+          <b>{{ distritos().length }}</b>
+          <span>distritos</span>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+
+  @if (!datos()) {
+    <mat-progress-bar mode="indeterminate" class="progreso-pagina" />
+  } @else {
+    @if (datos()!.detalle.length) {
+      <!-- Filtros rápidos por distrito -->
+      <div class="chips-filtro" role="group" aria-label="Filtrar por distrito">
+        <button type="button" class="chip-filtro" [attr.aria-pressed]="!distrito()" (click)="distrito.set('')">
+          Todos <span class="n">{{ datos()!.detalle.length }}</span>
+        </button>
+        @for (d of distritos(); track d.nombre) {
+          <button type="button" class="chip-filtro" [attr.aria-pressed]="distrito() === d.nombre" (click)="elegirDistrito(d.nombre)">
+            <mat-icon>location_on</mat-icon> {{ d.nombre }} <span class="n">{{ d.n }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="herramientas">
+        <p class="resumen">
+          <b>{{ filtradas().length }}</b> {{ filtradas().length === 1 ? 'farmacia' : 'farmacias' }}
+          @if (distrito()) {
+            en {{ distrito() }}
+          }
+        </p>
+        @if (hayFiltros()) {
+          <div class="controles">
+            <button mat-button type="button" class="limpiar-filtros" (click)="limpiarFiltros()">
+              <mat-icon>filter_alt_off</mat-icon> Limpiar filtros
+            </button>
+          </div>
+        }
+      </div>
+    }
+
+    @if (filtradas().length) {
+      <mat-card class="cs-card tabla-card">
+        <div class="tabla-scroll">
+          <table class="tabla gestion">
+            <thead>
+              <tr>
+                <th>Farmacia</th>
+                <th>Licencia</th>
+                <th>Distrito</th>
+                <th>Teléfono</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of filtradas(); track f.id) {
+                <tr>
+                  <td>
+                    <div class="nombre-fila">
+                      <span class="avatar-inicial verde">{{ inicial(f) }}</span>
+                      <b>
+                        @for (p of partes(f.nombre); track $index) {
+                          <span [class.resaltado]="p.m">{{ p.t }}</span>
+                        }
+                      </b>
+                    </div>
+                  </td>
+                  <td>{{ f.licencia }}</td>
+                  <td><span class="etiqueta">{{ f.distrito }}</span></td>
+                  <td>
+                    @if (f.telefono) {
+                      <span class="dato-icono"><mat-icon>call</mat-icon> {{ f.telefono }}</span>
+                    } @else {
+                      <span class="gris">—</span>
+                    }
+                  </td>
+                  <td class="acciones">
+                    <button mat-button type="button" class="boton-peligro" (click)="darDeBaja(f)">
+                      <mat-icon>block</mat-icon> Dar de baja
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </mat-card>
+    } @else {
+      <div class="vacio">
+        <mat-icon>store</mat-icon>
+        @if (hayFiltros()) {
+          <p>No hay farmacias con esos filtros. Prueba con otra palabra o quita alguno.</p>
+          <button mat-flat-button type="button" class="degradado" (click)="limpiarFiltros()">
+            <mat-icon>filter_alt_off</mat-icon> Limpiar filtros
+          </button>
+        } @else {
+          <p>No hay farmacias activas.</p>
+        }
+      </div>
+    }
+  }
+</div>

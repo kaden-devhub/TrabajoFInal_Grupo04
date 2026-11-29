@@ -1,0 +1,140 @@
+<div class="pagina aparece">
+  <!-- Cabecera: buscador en vivo + cifras -->
+  <mat-card class="cs-card hero-pagina fondo-hero">
+    <div class="hero-grid">
+      <div>
+        <p class="kicker"><mat-icon>medication</mat-icon> Catálogo</p>
+        <h1>Catálogo de medicamentos</h1>
+        <p class="subtitulo">Todos los medicamentos registrados en la plataforma. Busca por nombre, concentración o categoría.</p>
+
+        <mat-form-field appearance="outline" class="campo-hero" subscriptSizing="dynamic">
+          <mat-label>Nombre, concentración o categoría</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput autocomplete="off" [value]="texto()" (input)="texto.set($any($event.target).value)" />
+          @if (texto()) {
+            <button matSuffix mat-icon-button type="button" aria-label="Borrar búsqueda" (click)="texto.set('')">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <mat-icon>medication</mat-icon>
+          <b>{{ datos()?.total ?? '—' }}</b>
+          <span>en el catálogo</span>
+        </div>
+        <div class="stat morado">
+          <mat-icon>category</mat-icon>
+          <b>{{ categorias().length }}</b>
+          <span>categorías en uso</span>
+        </div>
+        <div class="stat rosa">
+          <mat-icon>label_off</mat-icon>
+          <b>{{ nSinCategoria() }}</b>
+          <span>sin categoría</span>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+
+  @if (!datos()) {
+    <mat-progress-bar mode="indeterminate" class="progreso-pagina" />
+  } @else {
+    @if (datos()!.detalle.length) {
+      <!-- Filtros rápidos por categoría -->
+      <div class="chips-filtro" role="group" aria-label="Filtrar por categoría">
+        <button type="button" class="chip-filtro" [attr.aria-pressed]="!categoria()" (click)="categoria.set('')">
+          Todos <span class="n">{{ datos()!.detalle.length }}</span>
+        </button>
+        @for (c of categorias(); track c.nombre) {
+          <button type="button" class="chip-filtro" [attr.aria-pressed]="categoria() === c.nombre" (click)="elegirCategoria(c.nombre)">
+            <mat-icon>category</mat-icon> {{ c.nombre }} <span class="n">{{ c.n }}</span>
+          </button>
+        }
+        @if (nSinCategoria()) {
+          <button type="button" class="chip-filtro" [attr.aria-pressed]="categoria() === sinCategoria" (click)="elegirCategoria(sinCategoria)">
+            <mat-icon>label_off</mat-icon> Sin categoría <span class="n">{{ nSinCategoria() }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="herramientas">
+        <p class="resumen">
+          <b>{{ filtrados().length }}</b> {{ filtrados().length === 1 ? 'medicamento' : 'medicamentos' }}
+        </p>
+        @if (hayFiltros()) {
+          <div class="controles">
+            <button mat-button type="button" class="limpiar-filtros" (click)="limpiarFiltros()">
+              <mat-icon>filter_alt_off</mat-icon> Limpiar filtros
+            </button>
+          </div>
+        }
+      </div>
+    }
+
+    @if (filtrados().length) {
+      <mat-card class="cs-card tabla-card">
+        <div class="tabla-scroll">
+          <table class="tabla gestion">
+            <thead>
+              <tr>
+                <th>Medicamento</th>
+                <th>Concentración</th>
+                <th>Categoría</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of filtrados(); track m.id) {
+                <tr>
+                  <td>
+                    <div class="nombre-fila">
+                      <span class="icono chico"><mat-icon>medication</mat-icon></span>
+                      <div>
+                        <b>
+                          @for (p of partes(m.nombreComercial || m.nombre); track $index) {
+                            <span [class.resaltado]="p.m">{{ p.t }}</span>
+                          }
+                        </b>
+                        @if (m.nombreComercial && m.nombreComercial !== m.nombre) {
+                          <small>{{ m.nombre }}</small>
+                        }
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ m.concentracion || '—' }}</td>
+                  <td>
+                    @if (m.nombreCategoria) {
+                      <span class="etiqueta">{{ m.nombreCategoria }}</span>
+                    } @else {
+                      <span class="etiqueta gris">Sin categoría</span>
+                    }
+                  </td>
+                  <td class="acciones">
+                    <button mat-button type="button" class="boton-peligro" (click)="eliminar(m)">
+                      <mat-icon>delete</mat-icon> Eliminar
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </mat-card>
+    } @else {
+      <div class="vacio">
+        <mat-icon>medication</mat-icon>
+        @if (hayFiltros()) {
+          <p>No hay medicamentos con esos filtros. Prueba con otra palabra o quita alguno.</p>
+          <button mat-flat-button type="button" class="degradado" (click)="limpiarFiltros()">
+            <mat-icon>filter_alt_off</mat-icon> Limpiar filtros
+          </button>
+        } @else {
+          <p>El catálogo está vacío.</p>
+        }
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,120 @@
+<div class="pagina aparece">
+  <!-- Cabecera: buscador en vivo, botón principal y cifras -->
+  <mat-card class="cs-card hero-pagina morado fondo-hero">
+    <div class="hero-grid">
+      <div>
+        <p class="kicker"><mat-icon>category</mat-icon> Categorías</p>
+        <h1>Categorías de medicamentos</h1>
+        <p class="subtitulo">Clasifica los medicamentos del catálogo para que los clientes los encuentren más fácil.</p>
+
+        <div class="fila-hero">
+          <mat-form-field appearance="outline" class="campo-hero" subscriptSizing="dynamic">
+            <mat-label>Nombre o descripción</mat-label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input matInput autocomplete="off" [value]="texto()" (input)="texto.set($any($event.target).value)" />
+            @if (texto()) {
+              <button matSuffix mat-icon-button type="button" aria-label="Borrar búsqueda" (click)="texto.set('')">
+                <mat-icon>close</mat-icon>
+              </button>
+            }
+          </mat-form-field>
+          <button mat-flat-button type="button" class="degradado boton-hero" (click)="nueva()">
+            <mat-icon>add</mat-icon> Nueva categoría
+          </button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat morado">
+          <mat-icon>category</mat-icon>
+          <b>{{ datos()?.total ?? '—' }}</b>
+          <span>categorías</span>
+        </div>
+        <div class="stat verde">
+          <mat-icon>notes</mat-icon>
+          <b>{{ datos() ? conDescripcion() : '—' }}</b>
+          <span>con descripción</span>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+
+  @if (!datos()) {
+    <mat-progress-bar mode="indeterminate" class="progreso-pagina" />
+  } @else {
+    @if (filtradas().length) {
+      <div class="herramientas">
+        <p class="resumen">
+          <b>{{ filtradas().length }}</b> {{ filtradas().length === 1 ? 'categoría' : 'categorías' }}
+        </p>
+        @if (texto().trim()) {
+          <div class="controles">
+            <button mat-button type="button" class="limpiar-filtros" (click)="texto.set('')">
+              <mat-icon>filter_alt_off</mat-icon> Limpiar filtros
+            </button>
+          </div>
+        }
+      </div>
+
+      <mat-card class="cs-card tabla-card">
+        <div class="tabla-scroll">
+          <table class="tabla gestion">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of filtradas(); track c.id) {
+                <tr>
+                  <td>
+                    <div class="nombre-fila">
+                      <span class="icono chico morado"><mat-icon>category</mat-icon></span>
+                      <b>
+                        @for (p of partes(c.nombre); track $index) {
+                          <span [class.resaltado]="p.m">{{ p.t }}</span>
+                        }
+                      </b>
+                    </div>
+                  </td>
+                  <td>
+                    @if (c.descripcion) {
+                      {{ c.descripcion }}
+                    } @else {
+                      <span class="gris">Sin descripción</span>
+                    }
+                  </td>
+                  <td class="acciones">
+                    <button mat-button type="button" class="editar" (click)="editar(c)">
+                      <mat-icon>edit</mat-icon> Editar
+                    </button>
+                    <button mat-button type="button" class="boton-peligro" (click)="eliminar(c)">
+                      <mat-icon>delete</mat-icon> Eliminar
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </mat-card>
+    } @else {
+      <div class="vacio">
+        <mat-icon>category</mat-icon>
+        @if (texto().trim()) {
+          <p>No hay categorías con esa búsqueda. Prueba con otra palabra.</p>
+          <button mat-flat-button type="button" class="degradado" (click)="texto.set('')">
+            <mat-icon>filter_alt_off</mat-icon> Limpiar filtros
+          </button>
+        } @else {
+          <p>Todavía no hay categorías. Crea la primera con el botón de arriba.</p>
+          <button mat-flat-button type="button" class="degradado" (click)="nueva()">
+            <mat-icon>add</mat-icon> Nueva categoría
+          </button>
+        }
+      </div>
+    }
+  }
+</div>

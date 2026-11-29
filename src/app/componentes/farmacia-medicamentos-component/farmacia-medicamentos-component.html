@@ -1,0 +1,131 @@
+<div class="pagina aparece">
+  <!-- Cabecera: buscador, botón de registro y cifras de la búsqueda -->
+  <mat-card class="cs-card hero-pagina fondo-hero">
+    <div class="hero-grid">
+      <div>
+        <p class="kicker"><mat-icon>medication</mat-icon> Catálogo</p>
+        <h1>Medicamentos del catálogo</h1>
+        <p class="subtitulo">Busca un medicamento por nombre para crearle una oferta o editarlo (solo los que tú registraste).</p>
+
+        <form class="fila-hero" (submit)="$event.preventDefault(); buscar()">
+          <mat-form-field appearance="outline" class="campo-hero" subscriptSizing="dynamic">
+            <mat-label>Nombre del medicamento</mat-label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input matInput autocomplete="off" [value]="nombre()" (input)="nombre.set($any($event.target).value)" />
+            @if (nombre()) {
+              <button matSuffix mat-icon-button type="button" aria-label="Borrar búsqueda" (click)="limpiar()">
+                <mat-icon>close</mat-icon>
+              </button>
+            }
+          </mat-form-field>
+          <button mat-flat-button type="submit" class="degradado boton-hero" [disabled]="buscando()">
+            <mat-icon>search</mat-icon> Buscar
+          </button>
+        </form>
+
+        <button mat-stroked-button type="button" class="registrar" (click)="registrar()">
+          <mat-icon>add</mat-icon> Registrar medicamento
+        </button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <mat-icon>medication</mat-icon>
+          <b>{{ resultados() === null ? '—' : encontrados() }}</b>
+          <span>medicamentos encontrados</span>
+        </div>
+        <div class="stat verde">
+          <mat-icon>sell</mat-icon>
+          <b>{{ resultados() === null ? '—' : conOfertas() }}</b>
+          <span>con ofertas con stock</span>
+        </div>
+        <div class="stat morado">
+          <mat-icon>store</mat-icon>
+          <b>{{ resultados() === null ? '—' : nFarmacias() }}</b>
+          <span>farmacias que los tienen</span>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+
+  @if (buscando()) {
+    <mat-progress-bar mode="indeterminate" class="progreso-pagina" />
+  }
+
+  @if (resultados(); as lista) {
+    @if (lista.length) {
+      <div class="herramientas">
+        <p class="resumen">
+          <b>{{ lista.length }}</b> {{ lista.length === 1 ? 'medicamento' : 'medicamentos' }} para “{{ ultimaBusqueda() }}”
+        </p>
+        <div class="controles">
+          <button mat-button type="button" class="limpiar-filtros" (click)="limpiar()">
+            <mat-icon>filter_alt_off</mat-icon> Nueva búsqueda
+          </button>
+        </div>
+      </div>
+
+      <div class="rejilla">
+        @for (m of lista; track m.id) {
+          @let precioMin = minimo(m);
+          <mat-card class="cs-card con-hover tarjeta">
+            <mat-card-content>
+              <div class="cabecera">
+                <span class="icono"><mat-icon>medication</mat-icon></span>
+                <div class="titulos">
+                  <h3>{{ m.nombreComercial || m.nombre }}</h3>
+                  @if (m.nombreComercial && m.nombreComercial !== m.nombre) {
+                    <p>{{ m.nombre }}</p>
+                  }
+                </div>
+                <button
+                  mat-icon-button
+                  type="button"
+                  class="editar-med"
+                  matTooltip="Editar medicamento"
+                  aria-label="Editar medicamento"
+                  (click)="editar(m)"
+                >
+                  <mat-icon>edit</mat-icon>
+                </button>
+              </div>
+
+              <div class="pie-oferta" [class.sin]="precioMin === null">
+                @if (precioMin !== null) {
+                  <div>
+                    <small>Precio más bajo hoy</small>
+                    <b class="precio-grande texto-degradado">{{ precioMin | currency: 'PEN' : 'S/ ' }}</b>
+                  </div>
+                  <span class="etiqueta gris con-icono">
+                    <mat-icon>store</mat-icon> {{ m.farmacias.length }} con stock
+                  </span>
+                } @else {
+                  <span class="sin-ofertas"><mat-icon>inventory_2</mat-icon> Nadie lo publica con stock todavía</span>
+                }
+              </div>
+            </mat-card-content>
+
+            <mat-card-actions class="acciones">
+              <button mat-flat-button type="button" class="degradado crear" (click)="crearOferta(m)">
+                <mat-icon>sell</mat-icon> Crear oferta
+              </button>
+            </mat-card-actions>
+          </mat-card>
+        }
+      </div>
+    } @else {
+      <div class="vacio">
+        <mat-icon>sentiment_dissatisfied</mat-icon>
+        <p>No se encontraron medicamentos para “{{ ultimaBusqueda() }}”. Puedes registrarlo con el botón de la cabecera.</p>
+        <button mat-flat-button type="button" class="degradado" (click)="registrar()">
+          <mat-icon>add</mat-icon> Registrar medicamento
+        </button>
+      </div>
+    }
+  } @else if (!buscando()) {
+    <div class="vacio">
+      <mat-icon>search</mat-icon>
+      <p>Busca un medicamento por nombre para empezar.</p>
+    </div>
+  }
+</div>

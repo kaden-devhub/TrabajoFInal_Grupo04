@@ -1,0 +1,44 @@
+<div class="pagina aparece">
+  <!-- Cabecera -->
+  <mat-card class="cs-card hero-pagina fondo-hero">
+    <div class="hero-grid una">
+      <div>
+        <p class="kicker"><mat-icon>dashboard</mat-icon> Panel de administración</p>
+        <h1>Resumen de la plataforma</h1>
+        <p class="subtitulo">Totales actuales de ComparaSalud. Entra a cada sección para gestionarla.</p>
+        <button mat-stroked-button type="button" class="actualizar" [disabled]="cargando()" (click)="cargar()">
+          <mat-icon>refresh</mat-icon> Actualizar cifras
+        </button>
+      </div>
+    </div>
+  </mat-card>
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate" class="progreso-pagina" />
+  }
+
+  <div class="kpis">
+    @for (k of kpis(); track k.clave) {
+      <mat-card class="cs-card con-hover kpi-card">
+        <mat-card-content>
+          <div class="kpi">
+            <span class="icono grande" [class]="k.color">
+              <mat-icon>{{ k.icono }}</mat-icon>
+            </span>
+            <div>
+              <b class="texto-degradado">{{ k.total ?? '—' }}</b>
+              <small>{{ k.etiqueta }}</small>
+            </div>
+          </div>
+        </mat-card-content>
+        @if (k.ruta) {
+          <mat-card-actions class="acciones">
+            <a mat-button class="gestionar" [routerLink]="k.ruta">
+              Gestionar <mat-icon iconPositionEnd>chevron_right</mat-icon>
+            </a>
+          </mat-card-actions>
+        }
+      </mat-card>
+    }
+  </div>
+</div>

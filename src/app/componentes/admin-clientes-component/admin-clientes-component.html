@@ -1,0 +1,105 @@
+<div class="pagina aparece">
+  <!-- Cabecera: buscador en vivo + cifras -->
+  <mat-card class="cs-card hero-pagina morado fondo-hero">
+    <div class="hero-grid">
+      <div>
+        <p class="kicker"><mat-icon>group</mat-icon> Clientes</p>
+        <h1>Cuentas de clientes</h1>
+        <p class="subtitulo">Cuentas registradas en la plataforma. Busca por nombre o correo.</p>
+
+        <mat-form-field appearance="outline" class="campo-hero" subscriptSizing="dynamic">
+          <mat-label>Nombre o correo</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput autocomplete="off" [value]="texto()" (input)="texto.set($any($event.target).value)" />
+          @if (texto()) {
+            <button matSuffix mat-icon-button type="button" aria-label="Borrar búsqueda" (click)="texto.set('')">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="stats">
+        <div class="stat morado">
+          <mat-icon>group</mat-icon>
+          <b>{{ datos()?.total ?? '—' }}</b>
+          <span>clientes registrados</span>
+        </div>
+        <div class="stat">
+          <mat-icon>filter_list</mat-icon>
+          <b>{{ filtrados().length }}</b>
+          <span>{{ texto().trim() ? 'coinciden' : 'en la lista' }}</span>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+
+  @if (!datos()) {
+    <mat-progress-bar mode="indeterminate" class="progreso-pagina" />
+  } @else {
+    @if (filtrados().length) {
+      <div class="herramientas">
+        <p class="resumen">
+          <b>{{ filtrados().length }}</b> {{ filtrados().length === 1 ? 'cliente' : 'clientes' }}
+        </p>
+        @if (texto().trim()) {
+          <div class="controles">
+            <button mat-button type="button" class="limpiar-filtros" (click)="texto.set('')">
+              <mat-icon>filter_alt_off</mat-icon> Limpiar filtros
+            </button>
+          </div>
+        }
+      </div>
+
+      <mat-card class="cs-card tabla-card">
+        <div class="tabla-scroll">
+          <table class="tabla gestion">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Correo</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of filtrados(); track c.id) {
+                <tr>
+                  <td>
+                    <div class="nombre-fila">
+                      <span class="avatar-inicial morado">{{ inicial(c) }}</span>
+                      <b>
+                        @for (p of partes(c.nombre + ' ' + c.apellidos); track $index) {
+                          <span [class.resaltado]="p.m">{{ p.t }}</span>
+                        }
+                      </b>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="dato-icono"><mat-icon>mail</mat-icon> {{ c.correo }}</span>
+                  </td>
+                  <td class="acciones">
+                    <button mat-button type="button" class="boton-peligro" (click)="eliminar(c)">
+                      <mat-icon>delete</mat-icon> Eliminar
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </mat-card>
+    } @else {
+      <div class="vacio">
+        <mat-icon>group</mat-icon>
+        @if (texto().trim()) {
+          <p>No hay clientes con esa búsqueda. Prueba con otra palabra.</p>
+          <button mat-flat-button type="button" class="degradado" (click)="texto.set('')">
+            <mat-icon>filter_alt_off</mat-icon> Limpiar filtros
+          </button>
+        } @else {
+          <p>No hay clientes registrados.</p>
+        }
+      </div>
+    }
+  }
+</div>

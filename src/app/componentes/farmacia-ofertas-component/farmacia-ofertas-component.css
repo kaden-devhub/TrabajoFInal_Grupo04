@@ -1,0 +1,114 @@
+.rejilla {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+}
+.tarjeta.agotada {
+  background: #fcfcfd;
+}
+.tarjeta.agotada .pie-oferta {
+  background: #f3f4f6;
+}
+.tarjeta.agotada .precio-grande {
+  opacity: 0.55;
+}
+.tarjeta mat-card-content {
+  flex: 1;
+  padding: 22px 20px 8px;
+}
+.cabecera h3 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tarjeta:has(.cinta) .titulos {
+  padding-top: 24px;
+}
+.icono.gris {
+  background: #f3f4f6;
+  color: #9ca3af;
+  box-shadow: none;
+}
+.fecha {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px !important;
+  color: #9ca3af !important;
+}
+.fecha mat-icon {
+  width: 14px;
+  height: 14px;
+  font-size: 14px;
+}
+.cinta {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px 3px 6px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.cinta.poca {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  box-shadow: 0 6px 12px -4px rgba(245, 158, 11, 0.5);
+}
+.cinta.agotada-cinta {
+  background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+  box-shadow: 0 6px 12px -4px rgba(220, 38, 38, 0.45);
+}
+.cinta mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+.pie-oferta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+}
+.precio-grande {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 14px;
+}
+.editar {
+  flex: 1;
+  height: 44px;
+  --mat-button-outlined-label-text-color: #2563eb;
+  --mat-button-outlined-outline-color: #dbeafe;
+}
+.borrar {
+  color: #9ca3af;
+}
+.borrar:hover {
+  color: #dc2626;
+}
+.vacio a,
+.vacio button {
+  margin-top: 8px;
+}
+@media (max-width: 400px) {
+  .rejilla {
+    grid-template-columns: 1fr;
+  }
+}
